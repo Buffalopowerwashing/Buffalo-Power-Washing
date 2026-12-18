@@ -226,6 +226,17 @@
   // local file instead of a real hosted site. A normal form submission isn't subject
   // to that restriction, so this is the reliable version.)
   const bookingForm = document.getElementById('bookingForm');
+  function chooseService(pick){
+    const option=bookingForm.querySelector('[data-option="'+pick+'"]');
+    if(option) option.selected=true;
+  }
+  document.querySelectorAll('[data-pick]').forEach(a=>a.addEventListener('click',()=>chooseService(a.dataset.pick)));
+  document.getElementById('estimateQuote').addEventListener('click',()=>{
+    if(document.querySelector('.mat-input:checked').value==='stucco')chooseService('house');
+    else bookingForm.querySelector('#service').selectedIndex=0;
+  });
+  const requested = new URLSearchParams(location.search).get('service');
+  if(requested==='house'||requested==='bin')chooseService(requested);
   bookingForm.addEventListener('submit', function (e) {
     e.preventDefault();
     if (bookingForm.querySelector('[name="_honey"]').value) return;
@@ -247,7 +258,7 @@
         status.textContent = "Thanks! Your request was sent. We'll follow up within 2 days — call or text (512) 893-4382 if it's urgent.";
         trackWash('booking_success');bookingForm.reset();
         btn.textContent = 'Request sent ✓';
-        setTimeout(() => { btn.disabled = false; btn.textContent = 'Request appointment'; }, 6000);
+        setTimeout(() => { btn.disabled = false; btn.textContent = 'Request a Free Quote'; }, 6000);
       } else { throw new Error((d && d.message) || 'not accepted'); }
     }).catch(() => {
       clearTimeout(timer);

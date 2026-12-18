@@ -633,3 +633,14 @@ tr:nth-child(even){background:#1f8a9e0c}
 @font-face{font-family:'Work Sans';font-weight:100 900;src:url(work-sans-latin-wght-normal.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'JetBrains Mono';font-weight:100 800;src:url(jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-display:swap}
 @media(max-width:660px){.hero-stats{display:grid;grid-template-columns:1.45fr 1fr .94fr;gap:9px}.hero-stats div strong{font-size:clamp(17px,5.3vw,25px)}.hero-stats div span{display:block;line-height:1.35;margin-top:4px}.hero-grid{gap:30px}.band .actions .btn{width:100%}.hero p.lead{font-size:17px;margin-bottom:23px}}
+.house-offer{display:grid;grid-template-columns:1.5fr 1fr;gap:30px;align-items:center;background:var(--concrete);color:var(--ink);border-radius:14px;padding:clamp(20px,4vw,42px)}
+.house-offer h4,.house-offer strong{font:22px/1.2 'Archivo Black',sans-serif}
+.house-offer p{margin:10px 0 16px;line-height:1.55;color:var(--ink)}
+.house-offer a:not(.btn),#trashcans a{text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.house-offer>div+div{text-align:center}
+#housewash{margin-bottom:26px}
+#trashcans{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #ffffff45;padding:20px 0 0;color:white;font-size:15px}
+#trashcans a{color:var(--power)}
+.quote-form .field label,.quote-form p.sub{color:#dce7ed}
+.quote-form .field input::placeholder,.quote-form .field textarea::placeholder{-webkit-text-fill-color:#b5c3cd;color:#b5c3cd}
+@media(max-width:760px){.house-offer{grid-template-columns:1fr}.house-offer>div+div{text-align:left}.house-offer .btn{padding-inline:12px;white-space:normal}.quote-form{padding:20px}.field input,.field select,.field textarea{font-size:16px}}
