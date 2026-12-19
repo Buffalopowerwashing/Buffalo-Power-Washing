@@ -220,11 +220,6 @@
   matInputs.forEach(inp => inp.addEventListener('change', () => updateCalc(sqftInput)));
   updateCalc(sqftInput);
 
-  // Booking form: plain, guaranteed-to-work submission straight to FormSubmit.
-  // (An earlier version tried a fancy no-reload AJAX submission first, but that relies
-  // on fetch(), which browsers can silently hang or block when a page is opened as a
-  // local file instead of a real hosted site. A normal form submission isn't subject
-  // to that restriction, so this is the reliable version.)
   const bookingForm = document.getElementById('bookingForm');
   function chooseService(pick){
     const option=bookingForm.querySelector('[data-option="'+pick+'"]');
@@ -237,33 +232,18 @@
   });
   const requested = new URLSearchParams(location.search).get('service');
   if(requested==='house'||requested==='bin')chooseService(requested);
-  bookingForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    if (bookingForm.querySelector('[name="_honey"]').value) return;
-    const btn = document.getElementById('bookingSubmitBtn');
-    const status = document.getElementById('formStatus');
-    btn.disabled = true; btn.textContent = 'Sending…';
-    status.className = 'form-status'; status.textContent = '';
-    trackWash('estimate_request');const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    fetch('https://formsubmit.co/ajax/buffalopowerwashatx@gmail.com', {
-      method: 'POST',
-      headers: { 'Accept': 'application/json' },
-      body: new FormData(bookingForm),
-      signal: ctrl.signal
-    }).then(r => r.json()).then(d => {
-      clearTimeout(timer);
-      if (d && (d.success === true || d.success === 'true')) {
-        status.className = 'form-status ok';
-        status.textContent = "Thanks! Your request was sent. We'll follow up within 2 days — call or text (512) 893-4382 if it's urgent.";
-        trackWash('booking_success');bookingForm.reset();
-        btn.textContent = 'Request sent ✓';
-        setTimeout(() => { btn.disabled = false; btn.textContent = 'Request a Free Quote'; }, 6000);
-      } else { throw new Error((d && d.message) || 'not accepted'); }
-    }).catch(() => {
-      clearTimeout(timer);
-      status.className = 'form-status err';
-      status.innerHTML = 'We couldn\'t confirm that went through. Please call or text <a href="tel:+15128934382" style="color:inherit;text-decoration:underline">(512) 893-4382</a> or email <a href="mailto:buffalopowerwashatx@gmail.com" style="color:inherit;text-decoration:underline">buffalopowerwashatx@gmail.com</a>.';
-      btn.disabled = false; btn.textContent = 'Try again';
-    });
+  // Use a browser POST so FormSubmit can present verification and send replies.
+  const sendButton = document.getElementById('bookingSubmitBtn');
+  function restoreButton(){
+    sendButton.disabled=false;
+    sendButton.textContent='Request a Free Quote';
+  }
+  window.addEventListener('pageshow',restoreButton);
+  bookingForm.addEventListener('submit',function(event){
+    if(sendButton.disabled){event.preventDefault(); return;}
+    sendButton.disabled=true;
+    sendButton.textContent='Opening FormSubmit…';
+    setTimeout(restoreButton,30000);
+    try{sessionStorage.setItem('quoteStarted',String(Date.now()));}catch{}
+    window.trackWash?.('estimate_request');
   });
