@@ -779,3 +779,22 @@ input.slide-range::-webkit-slider-thumb{border:0;width:40px;height:40px;backgrou
  .actions{gap:16px;justify-content:space-between}
  .foot nav{gap:10px 18px}
 }
+
+/* Keep the four original photos aligned even with different source proportions. */
+.slab-test img{aspect-ratio:6/5;object-fit:cover}
+.slab-test figure{align-self:stretch;background:var(--ink)}
+.slab-test figcaption{font-size:clamp(12px,2vw,15px);padding:10px 12px;line-height:1.4}
+@media(max-width:400px){.slab-test figcaption{padding:9px 5px;font-size:11px}}
+.service-menu summary{display:flex;align-items:center;gap:9px;list-style:none;font-weight:600}
+.service-menu summary::-webkit-details-marker{display:none}
+.service-menu summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.service-menu[open] summary:after{transform:translateY(2px) rotate(225deg)}
+.service-menu[open] summary,.service-menu summary:hover{color:var(--power)}
+.links .service-menu .choices{top:calc(100% + 14px);left:-16px;padding:7px;min-width:256px;max-height:calc(100dvh - 94px);border:1px solid #ffffff30;box-shadow:0 12px 35px #051a2b44}
+.links .service-menu .choices a{opacity:1;padding:9px 12px;font-size:14px;border-radius:5px}
+.service-menu a:hover,.service-menu a:focus-visible{background:#ffffff10;color:var(--power)}
+.mobile-menu .service-menu summary{justify-content:space-between;border-top:1px solid #ffffff18}
+.mobile-menu .service-menu a{font-size:14px;padding:11px 20px 11px 38px;background:#071d2d}
+.service-menu .choices a:last-child{color:var(--power);border-top:1px solid #ffffff30}
+
+.mobile-menu.is-open{max-height:calc(100dvh - 84px);overscroll-behavior:contain}

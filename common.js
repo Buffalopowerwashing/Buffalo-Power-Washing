@@ -14,6 +14,8 @@ const navToggle = document.getElementById('navToggle');
   });
 
   const menus=[...document.querySelectorAll('header details')];
+navToggle.addEventListener('click',()=>menus.forEach(m=>m.open=false));
+document.addEventListener('focusin',e=>menus.forEach(m=>{if(!m.contains(e.target))m.open=false}));
 function dismiss(){
  menus.forEach(m=>m.open=false);
  const b=document.querySelector('#navToggle');
