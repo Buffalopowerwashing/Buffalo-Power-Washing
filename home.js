@@ -147,7 +147,14 @@
   // Any link pointing to a section that lives on the home view (e.g. from the
   // header/footer nav while viewing the gallery) needs to switch back to the
   // home view first, THEN scroll to the right spot — not just jump to the top.
-  const homeSectionIds = ['#why', '#about', '#trashcans', '#powerwash', '#pricing', '#reviews', '#contact'];
+  const oldTargets={'#faq':'/resources/#faq','#about':'/about/','#why':'/resources/concrete-cleaning-comparison/'};
+  function restoreSection(){
+    if(Object.hasOwn(oldTargets,location.hash))location.replace(oldTargets[location.hash]);
+    if(location.hash==='#powerwash')document.getElementById('powerwash').open=true;
+  }
+  restoreSection();
+  window.addEventListener('hashchange',restoreSection);
+  const homeSectionIds = ['#housewash','#why', '#about', '#trashcans', '#powerwash', '#pricing', '#reviews', '#contact'];
   document.querySelectorAll('a').forEach(link => {
     const href = link.getAttribute('href');
     if (!href || !homeSectionIds.includes(href)) return;
@@ -155,6 +162,7 @@
       e.preventDefault();
       const target = document.querySelector(href);
       if (!target) return;
+      if(href==='#powerwash')target.open=true;
       const wasOnGallery = galleryView.style.display !== 'none';
       if (wasOnGallery) {
         galleryView.style.display = 'none';
