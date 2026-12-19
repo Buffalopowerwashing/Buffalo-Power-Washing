@@ -232,18 +232,49 @@
   });
   const requested = new URLSearchParams(location.search).get('service');
   if(requested==='house'||requested==='bin')chooseService(requested);
-  // Use a browser POST so FormSubmit can present verification and send replies.
-  const sendButton = document.getElementById('bookingSubmitBtn');
-  function restoreButton(){
-    sendButton.disabled=false;
-    sendButton.textContent='Request a Free Quote';
-  }
-  window.addEventListener('pageshow',restoreButton);
-  bookingForm.addEventListener('submit',function(event){
-    if(sendButton.disabled){event.preventDefault(); return;}
+  const sendButton=document.getElementById('bookingSubmitBtn');
+  const formStatus=document.getElementById('formStatus');
+  let pending=false;
+  bookingForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(pending || sendButton.disabled) return;
+    pending=true;
     sendButton.disabled=true;
-    sendButton.textContent='Opening FormSubmit…';
-    setTimeout(restoreButton,30000);
-    try{sessionStorage.setItem('quoteStarted',String(Date.now()));}catch{}
-    window.trackWash?.('estimate_request');
+    sendButton.textContent='Sending…';
+    formStatus.className='form-status';
+    formStatus.textContent='';
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),30000);
+    let accepted=false;
+    try {
+      const response=await fetch(bookingForm.action,{
+        method:'POST',headers:{Accept:'application/json'},
+        body:new URLSearchParams(new FormData(bookingForm)),
+        redirect:'error',signal:controller.signal
+      });
+      const data=await response.json();
+      accepted=response.ok && (data.success===true || data.success==='true');
+    } catch {
+      // An unavailable endpoint or a non-JSON response cannot confirm receipt.
+    } finally {
+      clearTimeout(timer);
+      pending=false;
+    }
+    if(accepted){
+      bookingForm.reset();
+      sendButton.textContent='Request sent ✓';
+      formStatus.className='form-status ok';
+      formStatus.textContent='Thanks! Your quote request was submitted. We’ll follow up within two days to confirm the details.';
+      setTimeout(()=>{sendButton.disabled=false;sendButton.textContent='Request a Free Quote';},6000);
+    }else{
+      sendButton.disabled=false;
+      sendButton.textContent='Try again';
+      formStatus.className='form-status err';
+      formStatus.textContent='We couldn’t confirm your request. Your details are still here. Please try again or use the phone or email link below.';
+    }
+    formStatus.focus({preventScroll:true});
+    formStatus.scrollIntoView({block:'nearest'});
+    if(accepted)window.trackWash?.('booking_success');
   });
+  bookingForm.addEventListener('submit',()=>window.trackWash?.('estimate_request'));
+  sendButton.disabled=false;
