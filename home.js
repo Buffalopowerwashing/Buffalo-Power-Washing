@@ -263,8 +263,8 @@
     const controller=new AbortController();
     const slow=setTimeout(()=>{
       showStatus('waiting','Still waiting for confirmation. Please leave this page open and submit only once.');
-    },8000);
-    const timer=setTimeout(()=>controller.abort(),120000);
+    },5000);
+    const timer=setTimeout(()=>controller.abort(),25000);
     let result='unknown';
     try{
       const response=await fetch(bookingForm.action,{
@@ -272,9 +272,9 @@
         body:new URLSearchParams(submitted),redirect:'error',signal:controller.signal
       });
       const data=await response.json();
-      const success=String(data?.success).trim().toLowerCase();
-      if(response.ok && (success==='true'||success==='1'))result='accepted';
-      else if(response.status<500 && (success==='false'||success==='0'))result='rejected';
+      const success=data?.success;
+      if(response.ok && success===true)result='accepted';
+      else if(response.status<500 && success===false)result='rejected';
     }catch{
       // The service may have delivered mail even if its reply never reached us.
     }finally{
