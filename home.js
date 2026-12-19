@@ -235,46 +235,71 @@
   const sendButton=document.getElementById('bookingSubmitBtn');
   const formStatus=document.getElementById('formStatus');
   let pending=false;
+  let uncertainPayload=null;
+  function showStatus(kind,text){
+    formStatus.className='form-status '+kind;
+    formStatus.textContent=text;
+  }
+  function payload(){
+    return new URLSearchParams(new FormData(bookingForm)).toString();
+  }
+  function updateButton(){
+    if(pending)return;
+    const unchanged=uncertainPayload!==null && payload()===uncertainPayload;
+    sendButton.disabled=unchanged;
+    sendButton.textContent=unchanged?'Awaiting confirmation':'Request a Free Quote';
+  }
+  bookingForm.addEventListener('input',updateButton);
+  bookingForm.addEventListener('change',updateButton);
   bookingForm.addEventListener('submit',async event=>{
     event.preventDefault();
-    if(pending || sendButton.disabled) return;
+    const submitted=payload();
+    if(pending || submitted===uncertainPayload || sendButton.disabled)return;
     pending=true;
     sendButton.disabled=true;
     sendButton.textContent='Sending…';
     formStatus.className='form-status';
     formStatus.textContent='';
     const controller=new AbortController();
-    const timer=setTimeout(()=>controller.abort(),30000);
-    let accepted=false;
-    try {
+    const slow=setTimeout(()=>{
+      showStatus('waiting','Still waiting for confirmation. Please leave this page open and submit only once.');
+    },8000);
+    const timer=setTimeout(()=>controller.abort(),120000);
+    let result='unknown';
+    try{
       const response=await fetch(bookingForm.action,{
         method:'POST',headers:{Accept:'application/json'},
-        body:new URLSearchParams(new FormData(bookingForm)),
-        redirect:'error',signal:controller.signal
+        body:new URLSearchParams(submitted),redirect:'error',signal:controller.signal
       });
       const data=await response.json();
-      accepted=response.ok && (data.success===true || data.success==='true');
-    } catch {
-      // An unavailable endpoint or a non-JSON response cannot confirm receipt.
-    } finally {
+      const success=String(data?.success).trim().toLowerCase();
+      if(response.ok && (success==='true'||success==='1'))result='accepted';
+      else if(response.status<500 && (success==='false'||success==='0'))result='rejected';
+    }catch{
+      // The service may have delivered mail even if its reply never reached us.
+    }finally{
+      clearTimeout(slow);
       clearTimeout(timer);
       pending=false;
     }
-    if(accepted){
-      bookingForm.reset();
+    if(result==='accepted'){
+      uncertainPayload=null;
+      if(payload()===submitted)bookingForm.reset();
       sendButton.textContent='Request sent ✓';
-      formStatus.className='form-status ok';
-      formStatus.textContent='Thanks! Your quote request was submitted. We’ll follow up within two days to confirm the details.';
-      setTimeout(()=>{sendButton.disabled=false;sendButton.textContent='Request a Free Quote';},6000);
-    }else{
+      showStatus('ok','Thanks! Your quote request was submitted. We’ll follow up within two days to confirm the details.');
+      setTimeout(updateButton,6000);
+    }else if(result==='rejected'){
       sendButton.disabled=false;
       sendButton.textContent='Try again';
-      formStatus.className='form-status err';
-      formStatus.textContent='We couldn’t confirm your request. Your details are still here. Please try again or use the phone or email link below.';
+      showStatus('err','Your request was declined. Please check your details or reach us directly below.');
+    }else{
+      uncertainPayload=submitted;
+      updateButton();
+      showStatus('waiting','Your request may already have reached us. Please don’t send it again. To confirm, call or text (512) 893-4382.');
     }
     formStatus.focus({preventScroll:true});
     formStatus.scrollIntoView({block:'nearest'});
-    if(accepted)window.trackWash?.('booking_success');
+    if(result==='accepted')window.trackWash?.('booking_success');
   });
   bookingForm.addEventListener('submit',()=>window.trackWash?.('estimate_request'));
-  sendButton.disabled=false;
+  updateButton();

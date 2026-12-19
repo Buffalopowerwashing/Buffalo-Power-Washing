@@ -644,3 +644,14 @@ tr:nth-child(even){background:#1f8a9e0c}
 .quote-form .field label,.quote-form p.sub{color:#dce7ed}
 .quote-form .field input::placeholder,.quote-form .field textarea::placeholder{-webkit-text-fill-color:#b5c3cd;color:#b5c3cd}
 @media(max-width:760px){.house-offer{grid-template-columns:1fr}.house-offer>div+div{text-align:left}.house-offer .btn{padding-inline:12px;white-space:normal}.quote-form{padding:20px}.field input,.field select,.field textarea{font-size:16px}}
+/* Keep iOS autofilled values legible on Safari's pale field background. */
+.quote-form .field input:-webkit-autofill,
+.quote-form .field textarea:-webkit-autofill{
+  -webkit-text-fill-color:#0f2a3d!important;
+  -webkit-box-shadow:0 0 0 1000px #f4f8fc inset!important;
+  caret-color:#0f2a3d;
+}
+.quote-form .field input:autofill{color:#0f2a3d;background:#f4f8fc}
+.quote-form .field label.stain-check{display:flex;align-items:center;gap:10px;line-height:1.5}
+.quote-form .field .stain-check input{width:20px;height:20px;flex-shrink:0;margin:0}
+.form-status.waiting{display:block;background:#183b50;color:#fff;border:1px solid #72bfd1}
