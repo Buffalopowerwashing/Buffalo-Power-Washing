@@ -286,7 +286,7 @@
       uncertainPayload=null;
       if(payload()===submitted)bookingForm.reset();
       sendButton.textContent='Request sent ✓';
-      showStatus('ok','Thanks! Your quote request was submitted. We’ll follow up within two days to confirm the details.');
+      showStatus('ok','Quote request received. We’ll follow up in 1–2 business days.');
       setTimeout(updateButton,6000);
     }else if(result==='rejected'){
       sendButton.disabled=false;
@@ -299,7 +299,10 @@
     }
     formStatus.focus({preventScroll:true});
     formStatus.scrollIntoView({block:'nearest'});
-    if(result==='accepted')window.trackWash?.('booking_success');
+    if(result==='accepted'){
+      try{window.trackWash?.('booking_success');}
+      finally{window.location.assign('/thank-you.html');}
+    }
   });
   bookingForm.addEventListener('submit',()=>window.trackWash?.('estimate_request'));
   updateButton();
