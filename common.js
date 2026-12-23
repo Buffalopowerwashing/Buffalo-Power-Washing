@@ -47,7 +47,8 @@ if(/^G-[A-Z0-9]+$/.test(id)){
  if(document.body.hasAttribute('data-service'))trackWash('service_view');
  document.addEventListener('click',e=>{
  const h=e.target.closest('a')?.getAttribute('href')||'';
- if(h.startsWith('tel:'))trackWash('phone_click');
+ if(h.startsWith('tel:'))trackWash('call_click');
+ if(h.startsWith('sms:'))trackWash('text_click');
  if(h.startsWith('mailto:'))trackWash('email_click');
  if(h.endsWith('#contact'))trackWash('quote_intent');
  });
