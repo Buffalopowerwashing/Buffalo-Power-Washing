@@ -235,20 +235,20 @@ const form=$('#bookingForm'), next=$('#bookingSubmitBtn'), stages=all('.stage'),
 const titles=['Services','Contact Information']
 const names=['Driveway','Sidewalk','Patio','House Exterior','Deck','Fence','Trash Cans','Other']
 const art=[
-['M5 24V13L24 4L43 13V24H5ZM12 24V14H36V24M12 19H36M14 24L5 44H43L34 24','M24 29V33M24 38V41'],
-['M17 7H31L44 43H4ZM14 16H34M11 27H37','M7 14V9M7 14L4 11M40 23V18M40 23L44 20'],
-['M4 18Q24 -6 44 18ZM24 18V40M11 29H37M15 29V42M33 29V42M5 25L7 35H13M7 35V42M43 25L41 35H35M41 35V42','M14 18Q18 8 24 6Q30 8 34 18M24 4V6'],
-['M3 23L24 5L45 23M9 19V42H39V19M18 42V28H30V42M32 12V7H38V17','M21 18H27V24H21Z'],
-['M4 9H44V14H4ZM6 14V30M42 14V30M13 14V30M20 14V30M28 14V30M35 14V30M4 30H44V35H4ZM8 35V42M40 35V42','M16 35V40H32V35M13 44H35'],
-['M6 42V13L11 7L16 13V42ZM19 42V13L24 7L29 13V42ZM32 42V13L37 7L42 13V42Z','M2 19H6M16 19H19M29 19H32M42 19H46M2 32H6M16 32H19M29 32H32M42 32H46'],
-['M9 14H39L36 41H12ZM6 9H42V14H6ZM18 9V5H30V9M16 41V44M32 41V44','M17 21L18 34M24 21V34M31 21L30 34'],
-['M24 5A19 19 0 1 1 23.99 5Z','M24 15V33M15 24H33']]
+ 'M7 24V13L24 5L41 13V24H7ZM15 24V15H33V24L42 43H6L15 24',
+ 'M17 6H31L43 42H5ZM14 16H34M10 28H38',
+ 'M5 19Q24 -5 43 19ZM24 19V30M10 30H38M15 30L12 42M33 30L36 42',
+ 'M5 22L24 6L43 22M10 18V42H38V18M19 42V28H29V42',
+ 'M5 10H43M8 10V40M40 10V40M16 10V31M24 10V31M32 10V31M5 31H43M17 38H31',
+ 'M8 41V12L12 7L16 12V41ZM20 41V12L24 7L28 12V41ZM32 41V12L36 7L40 12V41ZM4 20H8M16 20H20M28 20H32M40 20H44M4 32H8M16 32H20M28 32H32M40 32H44',
+ 'M7 12H41M18 12V6H30V12M11 12L14 42H34L37 12M20 21V33M28 21V33',
+ 'M24 9V39M9 24H39']
 const aliases=['driveway','concrete','house','soft','patio','sidewalk','wood','limestone','bin','commercial']
 const picks={driveway:[0],sidewalk:[1],patio:[2],house:[3],bin:[6],soft:[7,'Soft washing'],concrete:[7,'Concrete cleaning'],limestone:[7,'Limestone cleaning'],commercial:[7,'Commercial pressure washing'],wood:[7,'Deck or fence cleaning'],power:[7,'Power washing']}
 const events=new Set()
 function track(e,once=true){if(!once||!events.has(e)){events.add(e);window.trackWash?.(e)}}
 const cards=$('#serviceCards')
-cards.innerHTML=names.map((n,i)=>'<label class="tile"><input type="checkbox" value="'+i+'"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="'+art[i][0]+'"/><path class="accent" d="'+art[i][1]+'"/></svg>'+n+'</label>').join('')
+cards.innerHTML=names.map((n,i)=>'<label class="tile"><input type="checkbox" value="'+i+'"><svg viewBox="0 0 48 48" aria-hidden="true"><path stroke-width="2.4" d="'+art[i]+'"/></svg>'+n+'</label>').join('')
 let selected=()=>all('.tile input:checked').map(t=>+t.value), list=()=>selected().map(i=>names[i]).join(', ')
 let step=0,estimate=null,pending=false,finished=false,blocked='',source=''
 const other=$('#otherWork'),stain=$('#stain')
